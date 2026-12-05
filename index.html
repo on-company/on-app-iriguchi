@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>おんアプリ</title>
+<meta name="apple-mobile-web-app-title" content="おんアプリ">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#fff;color:#2b2326;line-height:1.7}
+.w{max-width:480px;margin:0 auto;padding:24px 20px;text-align:center}
+img{width:120px;height:120px;border-radius:26px;border:1px solid #ecdde2}
+h1{font-size:22px;margin:12px 0}
+ol{text-align:left;font-size:17px;padding-left:1.4em}
+li{margin:10px 0}
+.note{font-size:14px;color:#7a6a70}
+a.go{display:inline-block;margin-top:16px;color:#c8496c;font-weight:700}
+</style>
+</head><body><div class="w" id="w">
+<p class="note">開いています…</p>
+</div>
+<script>
+// おんアプリの入口（R8.12.5）。アイコンを出すためだけのページ。
+// ・名前や専用キーはここに書かない。行き先（その人のアプリのURL）は、URLの「#」のうしろだけで受けとる（#のうしろはサーバーに送られない）
+// ・行き先は Google Apps Script のウェブアプリだけ
+// ・「&add=1」つきで開いたときだけ、ホーム画面に置く手順を出す（置いたアイコンからは、すぐアプリへ）
+(function(){
+  var p={};location.hash.replace(/^#/,"").split("&").forEach(function(kv){var i=kv.indexOf("=");if(i>0)p[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
+  var u=p.u||"",ok=/^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec(\?[A-Za-z0-9_=&%.-]*)?$/.test(u);
+  var w=document.getElementById("w");
+  if(!ok){w.innerHTML='<img src="apple-touch-icon.png" alt=""><h1>おんアプリ</h1><p>このページは、おんアプリの中の「アイコンつきでホームに置く」から開いてください。</p>';return;}
+  if(p.add==="1"){
+    history.replaceState(null,"",location.pathname+"#u="+encodeURIComponent(u)); // 置くアイコンには add=1 を残さない
+    w.innerHTML='<img src="apple-touch-icon.png" alt=""><h1>おんアプリをホーム画面に置く</h1>'+
+      '<ol><li>前の灰色の「お」のアイコンは、長押しして削除</li><li>画面の下（または上）の <b>共有ボタン</b>（□に↑）を押す</li><li><b>「ホーム画面に追加」</b>を押す → 右上の「追加」</li></ol>'+
+      '<p class="note">置いたアイコンを押すと、いつものおんアプリが開きます。</p><a class="go" href="'+u.replace(/"/g,"")+'">このままアプリを開く</a>';
+    return;
+  }
+  location.replace(u);
+})();
+</script>
+</body></html>
